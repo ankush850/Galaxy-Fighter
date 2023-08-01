@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Galaxy Fighter - Android Production & Ultimate Edition</title>
+  <meta name="description" content="Production-ready retro aerial combat! Dodge UFOs, ride hoverboards, activate rocket boosts, reload missiles, and defeat alien motherships in Galaxy Fighter.">
+  
+  <!-- Android PWA & Standalone WebAPK Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#070a13">
+  <meta name="screen-orientation" content="landscape">
+
+  <link rel="icon" type="image/png" href="recursos/imagens/planes/plane_1/plane_1_red.png">
+  <link rel="apple-touch-icon" href="recursos/imagens/planes/plane_1/plane_1_red.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Animated Starfield -->
+  <div class="stars-bg"></div>
+
+  <main class="game-wrapper" id="gameWrapper">
+    <!-- Top Header Bar (Desktop & Tablet) -->
+    <header class="top-bar" id="topBar">
+      <div class="logo-badge">
+        <img src="recursos/imagens/planes/plane_1/plane_1_red.png" alt="Galaxy Fighter Logo" class="logo-icon">
+        <h1 class="logo-title">GALAXY FIGHTER</h1>
+      </div>
+      <div class="top-actions">
+        <div class="coin-badge" id="topCoinBadge" title="Total Banked Gold Coins">
+          <span>🪙</span>
+          <span id="topCoinCount">0</span>
+        </div>
+        <button id="btnShop" class="btn-icon btn-highlight" aria-label="Hangar Upgrades" title="Hangar Workshop" type="button">
+          <span>🛠️</span>
+          <span class="btn-text">Hangar</span>
+        </button>
+        <button id="btnAchievements" class="btn-icon" aria-label="Trophy Room" title="Achievements" type="button">
+          <span>🏆</span>
+          <span class="btn-text">Trophies</span>
+        </button>
+        <button id="btnRules" class="btn-icon" aria-label="Game Rules & Powerups" title="Mission Rules" type="button">
+          <span>📜</span>
+          <span class="btn-text">Rules</span>
+        </button>
+        <button id="btnSoundToggle" class="btn-icon" aria-label="Toggle Sound" title="Toggle Sound" type="button">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText" class="btn-text">Sound ON</span>
+        </button>
+        <button id="btnPause" class="btn-icon" aria-label="Pause Game" title="Pause Game" type="button">
+          <span>⏸️</span>
+          <span class="btn-text">Pause</span>
+        </button>
+        <button id="btnFullscreen" class="btn-icon" aria-label="Toggle Fullscreen" title="Toggle Fullscreen" type="button">
+          <span>⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Canvas Game Container -->
+    <div class="canvas-container" id="canvasContainer">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Achievement Unlock Live Toast -->
+      <div id="achievementToast" class="achievement-toast hidden">
+        <div class="toast-icon" id="toastIcon">🏆</div>
+        <div class="toast-body">
+          <div class="toast-title" id="toastTitle">Achievement Unlocked!</div>
+          <div class="toast-desc" id="toastDesc">First Blood (+50 Coins)</div>
+        </div>
+      </div>
+
+      <!-- Minimal In-Game Mobile Top Overlay -->
+      <div class="mobile-hud-bar" id="mobileHudBar">
+        <button id="btnMobileOverdrive" class="mobile-hud-btn btn-hud-overdrive" aria-label="Overdrive" title="Fury Overdrive">⚡</button>
+        <button id="btnMobilePause" class="mobile-hud-btn" aria-label="Pause">⏸️</button>
+        <button id="btnMobileSound" class="mobile-hud-btn" aria-label="Sound">🔊</button>
+        <button id="btnMobileFullscreen" class="mobile-hud-btn" aria-label="Fullscreen">⛶</button>
+      </div>
+
+      <!-- Start Screen Overlay -->
+      <section id="startOverlay" class="screen-overlay">
+        <h2 class="title-glow">GALAXY FIGHTER</h2>
+        <p class="title-sub">Defeat alien UFOs, ride hoverboards, trigger rocket boosts, and destroy the mothership!</p>
+
+        <!-- Game Mode Selection -->
+        <div class="mode-picker">
+          <span class="picker-label">Game Mode</span>
+          <div class="mode-buttons">
+            <button class="mode-btn active" data-mode="campaign" type="button">🏆 4-Sector Campaign</button>
+            <button class="mode-btn" data-mode="survival" type="button">⚡ Endless Survival Wave</button>
+          </div>
+        </div>
+
+        <!-- Aircraft Selection -->
+        <div class="aircraft-picker">
+          <span class="picker-label">Select Your Fighter</span>
+          <div class="aircraft-list">
+            <div class="plane-card active" data-plane="plane_1_red">
+              <img src="recursos/imagens/planes/plane_1/plane_1_red.png" alt="Red Falcon">
+              <span>Red Falcon</span>
+            </div>
+            <div class="plane-card" data-plane="plane_1_blue">
+              <img src="recursos/imagens/planes/plane_1/plane_1_blue.png" alt="Blue Stealth">
+              <span>Blue Stealth</span>
+            </div>
+            <div class="plane-card" data-plane="plane_1_yellow">
+              <img src="recursos/imagens/planes/plane_1/plane_1_yellow.png" alt="Thunder">
+              <span>Thunder</span>
+            </div>
+            <div class="plane-card" data-plane="plane_2_green">
+              <img src="recursos/imagens/planes/plane_2/plane_2_green.png" alt="Viper">
+              <span>Viper</span>
+            </div>
+            <div class="plane-card" data-plane="plane_3_blue">
+              <img src="recursos/imagens/planes/plane_3/plane_3_blue.png" alt="Cosmo Cruiser">
+              <span>Cosmo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map / Environment Selection (Only for Campaign) -->
+        <div class="difficulty-picker" id="mapPickerContainer">
+          <span class="picker-label">Starting Sector Map</span>
+          <div class="map-buttons">
+            <button class="map-btn active" data-map="0" type="button">🌍 Earth Stratosphere</button>
+            <button class="map-btn" data-map="1" type="button">🌌 Solar Nebula</button>
+            <button class="map-btn" data-map="2" type="button">⚡ Cyber Void</button>
+            <button class="map-btn" data-map="3" type="button">👾 Alien Mothership</button>
+          </div>
+        </div>
+
+        <!-- Difficulty Picker -->
+        <div class="difficulty-picker">
+          <span class="picker-label">Combat Difficulty</span>
+          <div class="diff-buttons">
+            <button class="diff-btn active" data-diff="normal" type="button">Normal</button>
+            <button class="diff-btn" data-diff="hard" type="button">Veteran</button>
+            <button class="diff-btn" data-diff="insane" type="button">Insane 🔥</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+          <button id="btnStartGame" class="btn-primary" type="button">
+            <span>🚀 LAUNCH MISSION</span>
+          </button>
+          <button id="btnStartShop" class="btn-icon" type="button" style="padding: 10px 18px;">
+            <span>🛠️ Hangar Upgrades</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Hangar Shop / Upgrades Overlay -->
+      <section id="shopOverlay" class="screen-overlay hidden">
+        <div class="result-card shop-card">
+          <div class="shop-header">
+            <h2 class="title-glow" style="font-size: 1.3rem;">🛠️ HANGAR WORKSHOP & UPGRADES</h2>
+            <div class="coin-badge" style="font-size: 0.95rem;">
+              <span>🪙</span>
+              <span id="shopCoinBalance">0 Coins</span>
+            </div>
+          </div>
+          <div class="shop-items-grid">
+            <!-- Upgrade 1: Magazine Capacity -->
+            <div class="shop-item">
+              <div class="shop-item-icon">🎯</div>
+              <div class="shop-item-info">
+                <h4>Expanded Magazine</h4>
+                <p id="descMag">Increases missile ammo capacity (6 -> 8 -> 10 Missiles).</p>
+                <div class="upgrade-pills" id="pillsMag">
+                  <span class="pill active">Lvl 1</span>
+                  <span class="pill">Lvl 2</span>
+                  <span class="pill">MAX</span>
+                </div>
+              </div>
+              <button class="btn-buy" id="btnBuyMag" type="button">
+                <span id="costMag">100 🪙</span>
+              </button>
+            </div>
+
+            <!-- Upgrade 2: Engine Thrusters -->
+            <div class="shop-item">
+              <div class="shop-item-icon">🚀</div>
+              <div class="shop-item-info">
+                <h4>Ion Thrusters</h4>
+                <p id="descSpeed">Boosts vertical maneuverability & speed (+15%, +30%, +45%).</p>
+                <div class="upgrade-pills" id="pillsSpeed">
+                  <span class="pill active">Lvl 1</span>
+                  <span class="pill">Lvl 2</span>
+                  <span class="pill">MAX</span>
+                </div>
+              </div>
+              <button class="btn-buy" id="btnBuySpeed" type="button">
+                <span id="costSpeed">150 🪙</span>
+              </button>
+            </div>
+
+            <!-- Upgrade 3: Powerup Duration -->
+            <div class="shop-item">
+              <div class="shop-item-icon">⏱️</div>
+              <div class="shop-item-info">
+                <h4>Quantum Overclock</h4>
+                <p id="descPower">Extends Rocket, Magnet & Spread shot duration (+3s, +6s, +9s).</p>
+                <div class="upgrade-pills" id="pillsPower">
+                  <span class="pill active">Lvl 1</span>
+                  <span class="pill">Lvl 2</span>
+                  <span class="pill">MAX</span>
+                </div>
+              </div>
+              <button class="btn-buy" id="btnBuyPower" type="button">
+                <span id="costPower">120 🪙</span>
+              </button>
+            </div>
+
+            <!-- Upgrade 4: Reinforced Hoverboard -->
+            <div class="shop-item">
+              <div class="shop-item-icon">🛹</div>
+              <div class="shop-item-info">
+                <h4>Plated Hoverboard</h4>
+                <p id="descBoard">Cosmic Hoverboard absorbs up to 2 fatal crashes!</p>
+                <div class="upgrade-pills" id="pillsBoard">
+                  <span class="pill active">Lvl 1</span>
+                  <span class="pill">MAX</span>
+                </div>
+              </div>
+              <button class="btn-buy" id="btnBuyBoard" type="button">
+                <span id="costBoard">200 🪙</span>
+              </button>
+            </div>
+          </div>
+          <button id="btnCloseShop" class="btn-primary" type="button" style="margin-top: 8px;">
+            <span>BACK TO BRIEFING</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Trophy Room / Achievements Overlay -->
+      <section id="achievementsOverlay" class="screen-overlay hidden">
+        <div class="result-card shop-card">
+          <div class="shop-header">
+            <h2 class="title-glow" style="font-size: 1.3rem;">🏆 TROPHY ROOM & ACHIEVEMENTS</h2>
+            <span class="title-sub" style="margin-bottom:0;" id="achievementsCount">0/8 Unlocked</span>
+          </div>
+          <div class="achievements-list" id="achievementsList">
+            <!-- Injected dynamically by game.js -->
+          </div>
+          <button id="btnCloseAchievements" class="btn-primary" type="button" style="margin-top: 8px;">
+            <span>CLOSE TROPHIES</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Game Rules & Mission Briefing Overlay -->
+      <section id="rulesOverlay" class="screen-overlay hidden">
+        <div class="result-card rules-card">
+          <h2 class="title-glow" style="font-size: 1.3rem;">MISSION RULES & SPECIAL POWER-UPS</h2>
+          <div class="rules-content">
+            <div class="rule-section">
+              <h4>⚡ Fury Overdrive Ultimate Ability</h4>
+              <p>Destroy UFOs and collect coins to charge your <strong>Fury Gauge (0-100%)</strong>. Once full, press <kbd>Q</kbd>/<kbd>E</kbd> or tap the ⚡ button to unleash a <strong>Screen-Clearing Mega Laser & Matrix Bullet-Time Slow-Mo</strong>!</p>
+            </div>
+            <div class="rule-section">
+              <h4>🚀 Subway Surfers-Style Arcade Power-Ups</h4>
+              <p>🚀 <strong>Hyper Rocket Boost</strong>: 6s invincible jetpack flight! Rams through all enemies with hyper speed and auto-collects coins!</p>
+              <p>🛹 <strong>Cosmic Hoverboard</strong>: Spawns a neon hoverboard shield. Takes fatal crash hits for you!</p>
+              <p>🧲 <strong>Super Coin Magnet</strong>: Gravitational pulse pulls every coin on screen directly to your aircraft!</p>
+              <p>⚡ <strong>Triple Spread Cannon</strong>: 10s triple plasma torpedo storm covering all lanes!</p>
+              <p>💨 <strong>Quantum Warp Dash</strong>: Press <kbd>Shift</kbd> or tap Dash button to perform an instant invincible warp dodge!</p>
+              <p>💣 <strong>Tactical EMP Nuke</strong>: Clears all active UFOs and bullets on screen.</p>
+              <p>❤️ <strong>Repair Core</strong>: Restores +1 Life Heart.</p>
+            </div>
+            <div class="rule-section">
+              <h4>🎯 Weapons & Upgrades</h4>
+              <p>• <strong>Magazine</strong>: Auto-reloads when empty or press <kbd>R</kbd>/<kbd>○</kbd>. Upgradeable in Hangar!</p>
+              <p>• <strong>Combo Multiplier</strong>: Rapid kills build score streaks up to <strong>5x Multiplier</strong>!</p>
+            </div>
+          </div>
+          <button id="btnCloseRules" class="btn-primary" type="button" style="margin-top: 10px;">
+            <span>GOT IT, PILOT!</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Game Over / Victory Overlay -->
+      <section id="resultOverlay" class="screen-overlay hidden">
+        <div class="result-card">
+          <h2 id="resultTitle" class="title-glow">MISSION OVER</h2>
+          <p id="resultSub" class="title-sub"></p>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span class="stat-val" id="statSector">Sector 1</span>
+              <span class="stat-lbl">Reached Sector</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="statCoins">0</span>
+              <span class="stat-lbl">Coins Collected</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="statKills">0</span>
+              <span class="stat-lbl">UFOs Destroyed</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="statScore">0</span>
+              <span class="stat-lbl">Final Score</span>
+            </div>
+            <div class="stat-box" style="grid-column: span 2;">
+              <span class="stat-val" id="statHighScore">0</span>
+              <span class="stat-lbl">All-Time High Score</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <button id="btnRestart" class="btn-primary" type="button">
+              <span>🔄 PLAY AGAIN</span>
+            </button>
+            <button id="btnResultShop" class="btn-icon" type="button" style="padding: 10px 16px;">
+              <span>🛠️ Hangar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="screen-overlay hidden">
+        <div class="result-card">
+          <h2 class="title-glow">PAUSED</h2>
+          <p class="title-sub">Mission paused. Take a breath, pilot!</p>
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
+            <button id="btnResume" class="btn-primary" type="button"><span>▶ RESUME</span></button>
+            <button id="btnQuit" class="btn-icon" type="button" style="padding: 14px 20px;"><span>🏠 MENU</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- On-Screen Virtual Gamepad -->
+      <div id="touchControls" class="touch-controls">
+        <!-- Left: Up, Down & Dash movement buttons -->
+        <div class="touch-cluster-left">
+          <button id="touchUp" class="touch-btn" aria-label="Fly Up" type="button">
+            <img src="recursos/imagens/UI/botao_cima.png" alt="Up">
+          </button>
+          <button id="touchDash" class="touch-btn btn-action-dash" aria-label="Quantum Dash" type="button" title="Warp Dash">
+            <span style="font-size: 1.25rem;">💨</span>
+          </button>
+          <button id="touchDown" class="touch-btn rotate-down" aria-label="Fly Down" type="button">
+            <img src="recursos/imagens/UI/botao_cima.png" alt="Down">
+          </button>
+        </div>
+
+        <!-- Right: Shoot, Reload & Overdrive action buttons -->
+        <div class="touch-cluster-right">
+          <button id="touchOverdrive" class="touch-btn btn-action-overdrive" aria-label="Fury Overdrive" type="button" title="Fury Overdrive">
+            <span>⚡</span>
+          </button>
+          <button id="touchReload" class="touch-btn btn-action-reload" aria-label="Reload Magazine" type="button">
+            <img src="recursos/imagens/UI/Button - PS Circle 2.png" alt="Reload">
+          </button>
+          <button id="touchShoot" class="touch-btn btn-action-shoot" aria-label="Fire Missile" type="button">
+            <img src="recursos/imagens/UI/Button - PS Cross 2.png" alt="Fire">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls & Keybindings Guide Bar -->
+    <footer class="controls-bar" id="controlsBar">
+      <div class="ctrl-group">
+        <span class="key-badge">W</span> <span class="key-badge">S</span> or <span class="key-badge">▲</span> <span class="key-badge">▼</span>
+        <span>Fly</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">SHIFT</span>
+        <span>Warp Dash</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">SPACE</span> or <span class="key-badge">J</span>
+        <span>Shoot</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">R</span> or <span class="key-badge">K</span>
+        <span>Reload</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">Q</span> or <span class="key-badge">E</span>
+        <span>⚡ Overdrive</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">P</span>
+        <span>Pause</span>
+      </div>
+      <div class="ctrl-group">
+        <span class="key-badge">M</span>
+        <span>Mute</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Service Worker Registration for PWA Offline -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <script src="game.js"></script>
+</body>
+</html>
